@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/layout/header';
+import { Footer } from '@/components/layout/footer';
 
 export const metadata: Metadata = {
   title: 'Shree Bhairav Travels',
@@ -23,9 +24,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-body antialiased">
+      <body className="font-body antialiased flex flex-col min-h-screen">
         <Header />
-        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="flex-grow p-4 sm:p-6 lg:p-8">{children}</main>
+        <Footer />
         <Toaster />
       </body>
     </html>

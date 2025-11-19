@@ -103,3 +103,50 @@ export const pastBookings = [
     to: 'Concert Hall',
   },
 ];
+
+export const services = [
+  {
+    title: 'School Transport',
+    description: 'Safe and reliable daily transport for students with real-time tracking for parents.',
+    icon: 'School',
+  },
+  {
+    title: 'Office Commute',
+    description: 'Comfortable and punctual shuttle services for employees to ensure a stress-free commute.',
+    icon: 'Briefcase',
+  },
+  {
+    title: 'Corporate Events',
+    description: 'Professional transport solutions for conferences, team outings, and corporate gatherings.',
+    icon: 'Building2',
+  },
+  {
+    title: 'Marriage & Events',
+    description: 'Charter luxury buses for weddings and private events to transport your guests in style.',
+    icon: 'Heart',
+  }
+];
+
+export const testimonials = [
+  {
+    quote: "Shree Bhairav Travels has been a game-changer for our office commute. Punctual, clean, and professional. Highly recommended!",
+    name: 'Rohan Sharma',
+    location: 'Mumbai, MH',
+    avatarId: 'testimonial-1',
+    rating: 5,
+  },
+  {
+    quote: "We hired their buses for our daughter's wedding. The service was impeccable and all our guests were impressed. Thank you!",
+    name: 'Priya Patel',
+    location: 'Ahmedabad, GJ',
+    avatarId: 'testimonial-2',
+    rating: 5,
+  },
+  {
+    quote: "The best school bus service in town. My kids feel safe and I love the tracking feature. Great peace of mind for parents.",
+    name: 'Anjali Singh',
+    location: 'Delhi, DL',
+    avatarId: 'testimonial-3',
+    rating: 5,
+  }
+];
