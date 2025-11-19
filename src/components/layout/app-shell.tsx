@@ -30,7 +30,6 @@ import {
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
-  { href: '/bus-booking', label: 'Bus Booking', icon: Bus },
   { href: '/cabs', label: 'Cab Service', icon: Car },
   { href: '/smart-routes', label: 'Smart Routes', icon: Lightbulb },
   { href: '/bookings', label: 'My Bookings', icon: Ticket },
