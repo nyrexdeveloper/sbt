@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getFirebaseAuth, type AuthConfig } from 'next-firebase-auth-edge/lib/auth';
+import { cookies } from 'next/headers';
 
 const PUBLIC_PATHS = ['/', '/login', '/signup'];
 
@@ -22,41 +23,36 @@ const serverConfig: AuthConfig = {
   ],
 };
 
+const auth = getFirebaseAuth(serverConfig, clientConfig);
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Allow public paths
+  // If it's a public path, let them through
   if (isPublicPath(pathname)) {
     return NextResponse.next();
   }
 
-  // The code below is an example of how to protect all routes under a path
-  // and use the `auth` object to get the session and validate the user.
-  // See: https://github.com/awinogrodzki/next-firebase-auth-edge
-  if (pathname.startsWith('/')) {
-    try {
-      const { auth } = getFirebaseAuth(serverConfig, clientConfig);
-
-      const isUserAuthed = !!auth;
-
-      if (!isUserAuthed) {
-         return NextResponse.redirect(new URL('/login', request.url))
-      }
-    } catch (e: any) {
-       console.error(e)
-       return NextResponse.redirect(new URL('/login', request.url))
+  // For all other paths, check for authentication
+  try {
+    const tokens = await auth.getTokens(cookies());
+    
+    // If no tokens, user is not authenticated, redirect to login
+    if (!tokens) {
+      return NextResponse.redirect(new URL('/login', request.url));
     }
+  } catch (e: any) {
+    console.error('Middleware error:', e);
+    // If any error occurs during auth check, redirect to login
+    return NextResponse.redirect(new URL('/login', request.url));
   }
 
+  // If authenticated, proceed to the requested page
   return NextResponse.next();
 }
 
 export const config = {
-  // The matcher should include all paths that are protected by the middleware.
-  // The paths in `PUBLIC_PATHS` are intentionally left out.
-  // The `matcher` also needs to exclude api routes and static files.
-  // See: https://nextjs.org/docs/app/building-your-application/routing/middleware#matcher
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|.*\\.png$).*)',
   ],
 };
