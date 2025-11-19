@@ -60,6 +60,7 @@ const searchSchema = z.object({
   to: z.string().min(1, 'Destination is required.'),
   serviceType: z.enum(['one-time', 'daily']),
   purpose: z.enum(['school', 'office', 'event', 'other']),
+  vehicleType: z.enum(['bus', 'car'], { required_error: 'Please select a vehicle type.' }),
 });
 
 type SearchFormValues = z.infer<typeof searchSchema>;
@@ -172,7 +173,10 @@ export default function LandingPage() {
                     </FormItem>
                   )}
                 />
-                <FormField
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                 <FormField
                   control={form.control}
                   name="serviceType"
                   render={({ field }) => (
@@ -182,7 +186,7 @@ export default function LandingPage() {
                         <RadioGroup
                           onValueChange={field.onChange}
                           defaultValue={field.value}
-                          className="flex gap-4 items-center"
+                          className="flex gap-4 items-center pt-2"
                         >
                           <FormItem className="flex items-center space-x-2 space-y-0">
                             <FormControl>
@@ -248,7 +252,42 @@ export default function LandingPage() {
                     </FormItem>
                   )}
                 />
+                 <FormField
+                  control={form.control}
+                  name="vehicleType"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel>Vehicle Type</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex gap-4 items-center pt-2"
+                        >
+                          <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="bus" />
+                            </FormControl>
+                            <FormLabel className="font-normal flex items-center gap-2">
+                              <Bus className="h-4 w-4" /> Bus
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-2 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="car" />
+                            </FormControl>
+                            <FormLabel className="font-normal flex items-center gap-2">
+                              <Car className="h-4 w-4" /> Car
+                            </FormLabel>
+                          </FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
+
               <Button
                 type="submit"
                 className="w-full h-10"
