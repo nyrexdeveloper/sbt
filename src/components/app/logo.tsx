@@ -12,7 +12,7 @@ export function Logo({ className }: { className?: string }) {
       <div className="bg-primary text-primary-foreground p-1.5 rounded-md">
         <Route className="h-5 w-5" />
       </div>
-      <span>TransitGo</span>
+      <span>Shree Bhairav Travels</span>
     </div>
   );
 }

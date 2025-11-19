@@ -31,7 +31,7 @@ export const buses = [
 export const cabs = [
   {
     id: 1,
-    type: 'TransitGo Mini',
+    type: 'Shree Bhairav Travels Mini',
     description: 'Compact and efficient for solo trips.',
     eta: 5,
     price: 25.5,
@@ -40,7 +40,7 @@ export const cabs = [
   },
   {
     id: 2,
-    type: 'TransitGo Sedan',
+    type: 'Shree Bhairav Travels Sedan',
     description: 'Comfortable ride for families.',
     eta: 7,
     price: 35.0,
@@ -49,7 +49,7 @@ export const cabs = [
   },
   {
     id: 3,
-    type: 'TransitGo XL',
+    type: 'Shree Bhairav Travels XL',
     description: 'Spacious vehicle for group travel.',
     eta: 10,
     price: 48.0,
@@ -60,7 +60,7 @@ export const cabs = [
 
 export const upcomingBookings = [
   {
-    id: 'TGB-1A2B3C',
+    id: 'SBTB-1A2B3C',
     type: 'Bus',
     title: 'BlueLine Express to Boston',
     date: '2024-08-15',
@@ -70,9 +70,9 @@ export const upcomingBookings = [
     to: 'Boston',
   },
   {
-    id: 'TGC-4D5E6F',
+    id: 'SBTC-4D5E6F',
     type: 'Cab',
-    title: 'TransitGo Sedan to Airport',
+    title: 'Shree Bhairav Travels Sedan to Airport',
     date: '2024-08-10',
     time: '14:30',
     details: 'Driver: John D.',
@@ -83,7 +83,7 @@ export const upcomingBookings = [
 
 export const pastBookings = [
   {
-    id: 'TGB-7G8H9I',
+    id: 'SBTB-7G8H9I',
     type: 'Bus',
     title: 'City Hop to Washington',
     date: '2024-07-20',
@@ -93,9 +93,9 @@ export const pastBookings = [
     to: 'Washington D.C.',
   },
   {
-    id: 'TGC-1J2K3L',
+    id: 'SBTC-1J2K3L',
     type: 'Cab',
-    title: 'TransitGo XL from Downtown',
+    title: 'Shree Bhairav Travels XL from Downtown',
     date: '2024-07-18',
     time: '19:00',
     details: 'Driver: Sarah W.',

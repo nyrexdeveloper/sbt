@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/layout/header';
 
 export const metadata: Metadata = {
-  title: 'TransitGo',
+  title: 'Shree Bhairav Travels',
   description: 'Book buses and cabs with ease.',
 };
 
