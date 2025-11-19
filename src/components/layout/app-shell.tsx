@@ -19,6 +19,14 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Logo } from '@/components/app/logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -57,22 +65,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          <div className="flex items-center gap-3">
-             <Avatar className="h-9 w-9">
-                {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt="User avatar" />}
-                <AvatarFallback>
-                  <User />
-                </AvatarFallback>
-              </Avatar>
-            <div className="flex flex-col overflow-hidden whitespace-nowrap">
-              <span className="font-medium text-sm text-sidebar-foreground truncate">
-                Alex Ryder
-              </span>
-              <span className="text-xs text-sidebar-foreground/70 truncate">
-                alex.ryder@example.com
-              </span>
-            </div>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="flex items-center gap-3 hover:bg-sidebar-accent/20 p-2 rounded-md transition-colors w-full text-left">
+                <Avatar className="h-9 w-9">
+                    {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt="User avatar" />}
+                    <AvatarFallback>
+                      <User />
+                    </AvatarFallback>
+                  </Avatar>
+                <div className="flex flex-col overflow-hidden whitespace-nowrap">
+                  <span className="font-medium text-sm text-sidebar-foreground truncate">
+                    Alex Ryder
+                  </span>
+                  <span className="text-xs text-sidebar-foreground/70 truncate">
+                    alex.ryder@example.com
+                  </span>
+                </div>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="start" className="w-56 mb-2">
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <Link href="/profile" legacyBehavior passHref>
+                <DropdownMenuItem>Profile</DropdownMenuItem>
+              </Link>
+              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>Log out</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
