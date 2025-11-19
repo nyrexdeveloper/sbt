@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bus, Car, Lightbulb, Ticket, User } from 'lucide-react';
+import { Home, Bus, Car, Lightbulb, Ticket, User } from 'lucide-react';
 
 import {
   SidebarProvider,
@@ -21,7 +21,8 @@ import { Logo } from '@/components/app/logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const navItems = [
-  { href: '/', label: 'Bus Booking', icon: Bus },
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/bus-booking', label: 'Bus Booking', icon: Bus },
   { href: '/cabs', label: 'Cab Service', icon: Car },
   { href: '/smart-routes', label: 'Smart Routes', icon: Lightbulb },
   { href: '/bookings', label: 'My Bookings', icon: Ticket },

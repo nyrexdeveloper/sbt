@@ -4,26 +4,27 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { format } from 'date-fns';
 import {
   ArrowRight,
   Bus,
-  Calendar as CalendarIcon,
+  Car,
+  MapPin,
   ChevronRight,
-  Clock,
-  CircleDollarSign,
   Search,
+  Building2,
+  School,
+  Calendar,
 } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  CardFooter,
+  CardDescription,
 } from '@/components/ui/card';
 import {
   Form,
@@ -34,13 +35,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { buses } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -48,18 +43,24 @@ import { Skeleton } from '@/components/ui/skeleton';
 const searchSchema = z.object({
   from: z.string().min(1, 'Starting location is required.'),
   to: z.string().min(1, 'Destination is required.'),
-  date: z.date({
-    required_error: 'A date is required.',
-  }),
 });
 
 type SearchFormValues = z.infer<typeof searchSchema>;
 
 const heroImage = PlaceHolderImages.find((img) => img.id === 'bus-hero');
 
-export default function BusBookingPage() {
-  const [searchResults, setSearchResults] = useState<typeof buses>([]);
+const popularDestinations = [
+    { name: 'City Center', icon: Building2 },
+    { name: 'Grand Central', icon: Bus },
+    { name: 'Tech Park', icon: Building2 },
+    { name: 'University Campus', icon: School },
+    { name: 'JFK Airport', icon: MapPin },
+    { name: 'Midtown Office', icon: Building2 },
+];
+
+export default function LandingPage() {
   const [isSearching, setIsSearching] = useState(false);
+  const [searchComplete, setSearchComplete] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<SearchFormValues>({
@@ -67,31 +68,31 @@ export default function BusBookingPage() {
     defaultValues: {
       from: '',
       to: '',
-      date: new Date(),
     },
   });
 
   const onSubmit = (data: SearchFormValues) => {
     setIsSearching(true);
-    setSearchResults([]);
-    console.log('Searching for buses with:', data);
-    // Simulate API call
+    setSearchComplete(false);
+    console.log('Searching for services with:', data);
+    // Simulate API call to find services
     setTimeout(() => {
-      setSearchResults(buses);
       setIsSearching(false);
+      setSearchComplete(true);
+      toast({
+        title: 'Services Found!',
+        description: 'Please select a service to proceed with your booking.',
+      });
     }, 1500);
   };
-
-  const handleBookNow = () => {
-    toast({
-      title: 'Booking Successful!',
-      description: 'Your bus ticket has been booked. Check "My Bookings" for details.',
-    });
-  };
+  
+  const handleDestinationClick = (destination: string) => {
+    form.setValue('to', destination);
+  }
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="relative h-64 w-full overflow-hidden rounded-lg">
+      <div className="relative h-72 w-full overflow-hidden rounded-lg">
         {heroImage && (
           <Image
             src={heroImage.imageUrl}
@@ -101,33 +102,31 @@ export default function BusBookingPage() {
             data-ai-hint={heroImage.imageHint}
           />
         )}
-        <div className="absolute inset-0 bg-black/40 flex flex-col justify-center items-center text-center p-4">
+        <div className="absolute inset-0 bg-black/50 flex flex-col justify-center items-center text-center p-4">
           <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-            Find Your Next Bus Trip
+            Your Journey, Your Way
           </h1>
           <p className="mt-2 text-lg text-white/90 max-w-2xl">
-            Search, book, and travel with ease. Your journey starts here.
+            Enter your destination and let us handle the ride. For events, school, or office - we have you covered.
           </p>
         </div>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Search for Buses</CardTitle>
-        </CardHeader>
-        <CardContent>
+
+      <Card className="lg:-mt-20 lg:mx-8 z-10 shadow-xl">
+        <CardContent className="p-4 sm:p-6">
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end"
             >
               <FormField
                 control={form.control}
                 name="from"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>From</FormLabel>
+                  <FormItem className="lg:col-span-2">
+                    <FormLabel>Pickup Location</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., New York" {...field} />
+                      <Input placeholder="e.g., 123 Main St, Your City" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -137,117 +136,98 @@ export default function BusBookingPage() {
                 control={form.control}
                 name="to"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>To</FormLabel>
+                  <FormItem className="lg:col-span-2">
+                    <FormLabel>Drop-off Location</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Boston" {...field} />
+                      <Input placeholder="e.g., Event, School, Office" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="date"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel>Departure Date</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant={'outline'}
-                            className={cn(
-                              'w-full pl-3 text-left font-normal',
-                              !field.value && 'text-muted-foreground'
-                            )}
-                          >
-                            {field.value ? (
-                              format(field.value, 'PPP')
-                            ) : (
-                              <span>Pick a date</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full" disabled={isSearching}>
+              <Button type="submit" className="w-full h-10" disabled={isSearching}>
                 <Search className="mr-2 h-4 w-4" />
-                {isSearching ? 'Searching...' : 'Search Buses'}
+                {isSearching ? 'Searching...' : 'Find Service'}
               </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
-
-      {(isSearching || searchResults.length > 0) && (
+      
+      {!isSearching && !searchComplete && (
         <div className="space-y-4">
-          <h2 className="text-2xl font-bold tracking-tight">Available Buses</h2>
-          {isSearching && (
-            <>
-              <Skeleton className="h-36 w-full" />
-              <Skeleton className="h-36 w-full" />
-              <Skeleton className="h-36 w-full" />
-            </>
-          )}
-          {searchResults.map((bus) => (
-            <Card
-              key={bus.id}
-              className="transition-all hover:shadow-lg"
-            >
-              <CardContent className="p-4 md:p-6">
-                <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
-                    <div className="flex items-center gap-4 flex-1">
+            <h2 className="text-2xl font-bold tracking-tight">Popular Destinations</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                {popularDestinations.map(dest => (
+                    <button key={dest.name} onClick={() => handleDestinationClick(dest.name)} className="group text-center">
+                        <div className="bg-muted hover:bg-primary/10 transition-colors rounded-lg flex items-center justify-center aspect-square mb-2">
+                            <dest.icon className="h-8 w-8 text-muted-foreground group-hover:text-primary transition-colors" />
+                        </div>
+                        <p className="text-sm font-medium text-muted-foreground group-hover:text-primary transition-colors truncate">{dest.name}</p>
+                    </button>
+                ))}
+            </div>
+        </div>
+      )}
+
+      {(isSearching || searchComplete) && (
+        <div className="space-y-4 pt-4">
+          <h2 className="text-2xl font-bold tracking-tight">Available Services</h2>
+          {isSearching ? (
+             <div className="grid md:grid-cols-2 gap-6">
+                <Skeleton className="h-48 w-full" />
+                <Skeleton className="h-48 w-full" />
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-6 animate-in fade-in-50">
+              <Card className="transition-all hover:shadow-lg">
+                <CardHeader>
+                    <div className="flex items-center gap-4">
                         <div className="bg-primary/10 p-3 rounded-lg">
                            <Bus className="h-8 w-8 text-primary" />
                         </div>
                         <div>
-                            <p className="font-bold text-lg">{bus.operator}</p>
-                            <p className="text-sm text-muted-foreground">{bus.busType}</p>
+                            <CardTitle>Bus Service</CardTitle>
+                            <CardDescription>Affordable and reliable public transport.</CardDescription>
                         </div>
                     </div>
-
-                    <div className="flex items-center gap-4 sm:gap-6 text-center">
-                        <div>
-                            <p className="font-semibold text-lg">{bus.departureTime}</p>
-                            <p className="text-xs text-muted-foreground">Departure</p>
-                        </div>
-                        <div className="flex flex-col items-center gap-0.5 text-muted-foreground">
-                            <span className="text-xs">{bus.duration}</span>
-                            <ArrowRight className="h-4 w-4" />
-                        </div>
-                        <div>
-                            <p className="font-semibold text-lg">{bus.arrivalTime}</p>
-                            <p className="text-xs text-muted-foreground">Arrival</p>
-                        </div>
-                    </div>
-                    
-                    <div className="flex md:flex-col items-center md:items-end gap-2 w-full md:w-auto justify-between">
-                        <div className="text-xl font-bold text-right text-primary">
-                            ${bus.price.toFixed(2)}
-                        </div>
-                        <Button variant="default" onClick={handleBookNow}>
-                            Book Now <ChevronRight className="h-4 w-4" />
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm">Scheduled routes covering the entire city. Check for available buses to your destination.</p>
+                </CardContent>
+                <CardContent>
+                    <Link href="/bus-booking" legacyBehavior>
+                        <Button className="w-full">
+                            View Bus Options <ChevronRight className="h-4 w-4" />
                         </Button>
+                    </Link>
+                </CardContent>
+              </Card>
+               <Card className="transition-all hover:shadow-lg">
+                <CardHeader>
+                    <div className="flex items-center gap-4">
+                        <div className="bg-primary/10 p-3 rounded-lg">
+                           <Car className="h-8 w-8 text-primary" />
+                        </div>
+                        <div>
+                            <CardTitle>Cab Service</CardTitle>
+                            <CardDescription>Private and direct rides on your schedule.</CardDescription>
+                        </div>
                     </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm">Book a personal cab for a comfortable and fast journey to your destination.</p>
+                </CardContent>
+                <CardContent>
+                    <Link href="/cabs" legacyBehavior>
+                        <Button className="w-full">
+                            Book a Cab <ChevronRight className="h-4 w-4" />
+                        </Button>
+                    </Link>
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </div>
       )}
     </div>
