@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the TransitGo application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The user's phone number."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "phone"
+      ]
+    },
+    "BusRoute": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusRoute",
+      "type": "object",
+      "description": "Represents a bus route with origin and destination.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BusRoute entity."
+        },
+        "origin": {
+          "type": "string",
+          "description": "The origin location of the bus route."
+        },
+        "destination": {
+          "type": "string",
+          "description": "The destination location of the bus route."
+        }
+      },
+      "required": [
+        "id",
+        "origin",
+        "destination"
+      ]
+    },
+    "BusTicket": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusTicket",
+      "type": "object",
+      "description": "Represents a bus ticket booking.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the BusTicket entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N BusTicket)"
+        },
+        "busRouteId": {
+          "type": "string",
+          "description": "Reference to BusRoute. (Relationship: BusRoute 1:N BusTicket)"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date of the bus ticket.",
+          "format": "date-time"
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the bus ticket."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "busRouteId",
+        "date",
+        "price"
+      ]
+    },
+    "CabRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CabRequest",
+      "type": "object",
+      "description": "Represents a cab request or scheduled ride.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CabRequest entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N CabRequest)"
+        },
+        "pickupLocation": {
+          "type": "string",
+          "description": "The pickup location for the cab request."
+        },
+        "dropoffLocation": {
+          "type": "string",
+          "description": "The dropoff location for the cab request."
+        },
+        "requestTime": {
+          "type": "string",
+          "description": "The time the cab was requested or scheduled.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the cab request (e.g., requested, accepted, in transit, completed)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "pickupLocation",
+        "dropoffLocation",
+        "requestTime",
+        "status"
+      ]
+    },
+    "Payment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payment",
+      "type": "object",
+      "description": "Represents a payment transaction.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Payment entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Payment)"
+        },
+        "paymentDate": {
+          "type": "string",
+          "description": "The date and time of the payment.",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount of the payment."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "The method of payment used (e.g., credit card, debit card, wallet)."
+        },
+        "transactionId": {
+          "type": "string",
+          "description": "The transaction ID from the payment gateway."
+        },
+        "busTicketId": {
+          "type": "string",
+          "description": "Reference to BusTicket. (Relationship: Payment 1:1 BusTicket).  Null if payment for cab."
+        },
+        "cabRequestId": {
+          "type": "string",
+          "description": "Reference to CabRequest. (Relationship: Payment 1:1 CabRequest). Null if payment for bus ticket."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "paymentDate",
+        "amount",
+        "paymentMethod",
+        "transactionId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  Authorization: Only the user (identified by userId) can read/write their own profile data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/busTickets/{busTicketId}",
+        "definition": {
+          "entityName": "BusTicket",
+          "schema": {
+            "$ref": "#/backend/entities/BusTicket"
+          },
+          "description": "Stores bus tickets purchased by a specific user. Authorization: Only the user can access their bus tickets (path-based ownership).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "busTicketId",
+              "description": "The unique identifier of the bus ticket."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/cabRequests/{cabRequestId}",
+        "definition": {
+          "entityName": "CabRequest",
+          "schema": {
+            "$ref": "#/backend/entities/CabRequest"
+          },
+          "description": "Stores cab requests made by a specific user. Authorization: Only the user can access their cab requests (path-based ownership).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "cabRequestId",
+              "description": "The unique identifier of the cab request."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/payments/{paymentId}",
+        "definition": {
+          "entityName": "Payment",
+          "schema": {
+            "$ref": "#/backend/entities/Payment"
+          },
+          "description": "Stores payments made by a specific user. Authorization: Only the user can access their payments (path-based ownership).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "paymentId",
+              "description": "The unique identifier of the payment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/busRoutes/{busRouteId}",
+        "definition": {
+          "entityName": "BusRoute",
+          "schema": {
+            "$ref": "#/backend/entities/BusRoute"
+          },
+          "description": "Stores bus routes. Open read access; create/update restricted to authorized roles if needed (not specified in requirements).",
+          "params": [
+            {
+              "name": "busRouteId",
+              "description": "The unique identifier of the bus route."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and QAPs. It leverages path-based ownership for private user data and segregates data based on access requirements.\n\n*   `/users/{userId}`: Stores user profiles. Authorization: Only the user (identified by `userId`) can read/write their own profile data.\n*   `/users/{userId}/busTickets/{busTicketId}`:  Stores bus tickets purchased by a specific user. Authorization: Only the user can access their bus tickets (path-based ownership).\n*   `/users/{userId}/cabRequests/{cabRequestId}`: Stores cab requests made by a specific user. Authorization: Only the user can access their cab requests (path-based ownership).\n*   `/users/{userId}/payments/{paymentId}`: Stores payments made by a specific user. Authorization: Only the user can access their payments (path-based ownership).\n*   `/busRoutes/{busRouteId}`: Stores bus routes.  Open read access; create/update restricted to authorized roles if needed (not specified in requirements).\n\n**Authorization Independence (Denormalization):**\nThe structure inherently supports Authorization Independence due to its reliance on path-based ownership for user-specific data.  Since each user's data (bus tickets, cab requests, and payments) are stored under their respective `userId`, security rules can be enforced based solely on the `request.auth.uid` matching the `userId` path parameter. This eliminates the need for `get()` calls to parent documents to validate authorization, allowing for atomic operations and improved security rule clarity.\n\n**QAPs (Rules are not Filters):**\nThe structure ensures that rules are not used as filters by strictly defining paths for different data access patterns.  Path-based ownership ensures that `list` operations on `/users/{userId}/busTickets` or `/users/{userId}/cabRequests` only return documents owned by that specific user, without requiring filtering within the rules themselves."
+  }
+}
